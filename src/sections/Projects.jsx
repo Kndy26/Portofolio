@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
 import { ExternalLink, ArrowUpRight } from 'lucide-react'
 import { GithubIcon } from '../components/BrandIcons'
 import SectionReveal from '../components/SectionReveal'
 import { useLanguage } from '../i18n/LanguageContext'
+import { fetchGitHubLanguages, fetchGitHubProjects } from './githubProjects'
 
 const categoryKeys = [
   { key: 'projects.filterAll', value: 'All' },
@@ -12,7 +13,7 @@ const categoryKeys = [
   { key: 'projects.filterOther', value: 'Other' },
 ]
 
-const projects = [
+const featuredProjects = [
   {
     id: 1,
     title: 'Website Cybersafe Youth',
@@ -111,6 +112,17 @@ const projects = [
   },
 ]
 
+const featuredRepoUrls = new Set(featuredProjects.map(({ github }) => github.toLowerCase()))
+
+const githubProjectColors = [
+  'from-violet-800 to-indigo-950',
+  'from-teal-800 to-emerald-950',
+  'from-rose-800 to-pink-950',
+  'from-cyan-800 to-blue-950',
+  'from-amber-800 to-orange-950',
+  'from-fuchsia-800 to-purple-950',
+]
+
 const cardVariants = {
   hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0 },
@@ -122,7 +134,7 @@ function ProjectCard({ project, t }) {
   const isLarge = project.size === 'large'
 
   return (
-    <motion.div
+    <Motion.div
       variants={cardVariants}
       initial="hidden"
       animate="visible"
@@ -149,19 +161,21 @@ function ProjectCard({ project, t }) {
           }`}
       >
         {/* Tech badges - top */}
-        <div className="flex flex-wrap gap-2 w-full">
-          {project.tech.map((t) => (
-            <span
-              key={t}
-              className={`font-medium tracking-wide uppercase bg-white/10 text-white/70 rounded-md backdrop-blur-sm ${isLarge
-                  ? 'px-3 py-1.5 text-xs'
-                  : 'px-2.5 py-1 text-[11px]'
-                }`}
-            >
-              {t}
-            </span>
-          ))}
-        </div>
+        {project.tech.length > 0 && (
+          <div className="flex flex-wrap gap-2 w-full">
+            {project.tech.map((technology) => (
+              <span
+                key={technology}
+                className={`font-medium tracking-wide uppercase bg-white/10 text-white/70 rounded-md backdrop-blur-sm ${isLarge
+                    ? 'px-3 py-1.5 text-xs'
+                    : 'px-2.5 py-1 text-[11px]'
+                  }`}
+              >
+                {technology}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Inner Content Wrapper */}
         <div className="flex-1 flex flex-col justify-center items-start w-full gap-5 mt-4">
@@ -175,18 +189,20 @@ function ProjectCard({ project, t }) {
             >
               {project.title}
             </h3>
-            <p
-              className={`text-white/60 leading-relaxed ${isLarge
-                  ? 'text-sm md:text-base max-w-lg'
-                  : 'text-sm max-w-md'
-                }`}
-            >
-              {project.description}
-            </p>
+            {project.description && (
+              <p
+                className={`text-white/60 leading-relaxed ${isLarge
+                    ? 'text-sm md:text-base max-w-lg'
+                    : 'text-sm max-w-md'
+                  }`}
+              >
+                {project.description}
+              </p>
+            )}
           </div>
 
           {/* Links */}
-          <motion.div
+          <Motion.div
             initial={false}
             animate={{ opacity: hovered ? 1 : 0, y: hovered ? 0 : 10 }}
             transition={{ duration: 0.3 }}
@@ -218,17 +234,54 @@ function ProjectCard({ project, t }) {
               size={20}
               className="ml-auto text-white/40 group-hover:text-white/80 transition-colors"
             />
-          </motion.div>
+          </Motion.div>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   )
 }
 
 export default function Projects() {
   const { t } = useLanguage()
   const [filter, setFilter] = useState('All')
+  const [githubProjects, setGitHubProjects] = useState([])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+
+    async function loadGitHubProjects() {
+      const projects = await fetchGitHubProjects(signal)
+      if (signal.aborted) return
+
+      const newProjects = projects
+        .filter(({ github }) => !featuredRepoUrls.has(github.toLowerCase()))
+        .map((project, index) => ({
+          ...project,
+          color: githubProjectColors[index % githubProjectColors.length],
+        }))
+      setGitHubProjects(newProjects)
+
+      for (const { id, languagesUrl } of newProjects) {
+        if (signal.aborted) return
+
+        const languages = await fetchGitHubLanguages(languagesUrl, signal)
+        if (languages && !signal.aborted) {
+          setGitHubProjects((current) => current.map((project) => (
+            project.id === id ? { ...project, tech: languages } : project
+          )))
+        }
+      }
+    }
+
+    loadGitHubProjects().catch(() => {
+      // Keep the featured projects visible when GitHub is unavailable.
+    })
+
+    return () => controller.abort()
+  }, [])
+
+  const projects = [...featuredProjects, ...githubProjects]
   const filtered = filter === 'All' ? projects : projects.filter((p) => p.category === filter)
 
   return (
@@ -259,7 +312,7 @@ export default function Projects() {
 
         {/* Masonry columns layout */}
         <div className="mt-10 columns-1 md:columns-2 gap-5">
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {filtered.map((project) => (
               <ProjectCard key={project.id} project={project} t={t} />
             ))}
