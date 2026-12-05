@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion as Motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Sun, Moon, ChevronDown } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -16,7 +16,7 @@ const languages = [
   { code: 'id', label: 'ID' },
 ]
 
-function LangDropdown({ lang, setLang, className = '' }) {
+function LangDropdown({ lang, setLang, onDarkHero, className = '' }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
 
@@ -26,68 +26,87 @@ function LangDropdown({ lang, setLang, className = '' }) {
         setOpen(false)
       }
     }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [])
 
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold tracking-wide hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-neutral-600 dark:text-neutral-400"
+        aria-expanded={open}
+        aria-haspopup="listbox"
         aria-label="Change language"
+        className={`flex items-center gap-1 px-2.5 py-2 rounded-lg font-mono text-xs font-medium tracking-wide transition-colors cursor-pointer ${
+          onDarkHero
+            ? 'text-[#F4EAE2]/85 hover:bg-white/10'
+            : 'text-ink-muted hover:text-ink hover:bg-accent-soft'
+        }`}
       >
         {lang.toUpperCase()}
         <ChevronDown
           size={12}
+          aria-hidden="true"
           className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -4, scale: 0.95 }}
+          <Motion.div
+            initial={{ opacity: 0, y: -4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.95 }}
+            exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full mt-1 w-24 bg-white dark:bg-dark-surface border border-neutral-200 dark:border-dark-border rounded-lg shadow-lg overflow-hidden z-50"
+            role="listbox"
+            className="absolute right-0 top-full mt-1.5 w-24 bg-elevated border border-border rounded-xl shadow-lg overflow-hidden z-50"
           >
             {languages.map((l) => (
               <button
                 key={l.code}
+                type="button"
+                role="option"
+                aria-selected={lang === l.code}
                 onClick={() => {
                   setLang(l.code)
                   setOpen(false)
                 }}
-                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors ${
+                className={`w-full text-left px-3 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
                   lang === l.code
-                    ? 'bg-primary/5 text-primary dark:bg-primary/10'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                    ? 'bg-accent-soft text-accent'
+                    : 'text-ink-muted hover:bg-surface hover:text-ink'
                 }`}
               >
                 {l.label}
               </button>
             ))}
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </div>
   )
 }
 
-export default function Navbar({ darkMode, setDarkMode }) {
+export default function Navbar({ darkMode, setDarkMode, heroIsDark = false }) {
   const { lang, setLang, t } = useLanguage()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
+    const handleScroll = () => setScrolled(window.scrollY > 24)
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Intersection Observer for active section
   useEffect(() => {
     const ids = navKeys.map((l) => l.href.replace('#', ''))
     const observers = []
@@ -114,140 +133,189 @@ export default function Navbar({ darkMode, setDarkMode }) {
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
   }
 
+  // When unscrolled at the very top, adapt link colors to the active Hero sky
+  const onDarkHero = !scrolled && !mobileOpen && heroIsDark
+  const onLightHero = !scrolled && !mobileOpen && !heroIsDark
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/80 dark:bg-dark-bg/80 backdrop-blur-xl shadow-sm'
-          : 'bg-transparent'
+        scrolled || mobileOpen
+          ? 'bg-bg/85 backdrop-blur-xl border-b border-border/80 shadow-xs'
+          : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <nav className="section-padding">
+      <nav className="section-padding" aria-label="Main navigation">
         <div className="section-container flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
+          {/* Brand Logo */}
           <a
             href="#home"
             onClick={(e) => handleClick(e, '#home')}
-            className="font-headline font-bold text-lg tracking-tight text-neutral-900 dark:text-white"
+            className={`font-headline font-bold text-lg tracking-tight transition-colors ${
+              onDarkHero
+                ? 'text-[#F4EAE2]'
+                : onLightHero
+                  ? 'text-[#1B2438]'
+                  : 'text-ink'
+            }`}
           >
             Kennedy Wang
           </a>
 
-          {/* Desktop Links */}
+          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
-            {navKeys.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleClick(e, link.href)}
-                className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200
-                  ${
-                    activeSection === link.href.replace('#', '')
-                      ? 'text-primary'
-                      : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+            {navKeys.map((link) => {
+              const isActive = activeSection === link.href.replace('#', '')
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleClick(e, link.href)}
+                  className={`relative px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                    isActive
+                      ? onDarkHero
+                        ? 'text-[#ECC8B8]'
+                        : onLightHero
+                          ? 'text-[#3E5079]'
+                          : 'text-accent'
+                      : onDarkHero
+                        ? 'text-[#F4EAE2]/75 hover:text-[#F4EAE2]'
+                        : onLightHero
+                          ? 'text-[#32405C] hover:text-[#1B2438]'
+                          : 'text-ink-muted hover:text-ink'
                   }`}
-              >
-                {t(link.key)}
-                {activeSection === link.href.replace('#', '') && (
-                  <motion.div
-                    layoutId="activeNav"
-                    className="absolute bottom-0 left-4 right-4 h-[2px] bg-primary rounded-full"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </a>
-            ))}
+                >
+                  {t(link.key)}
+                  {isActive && (
+                    <Motion.div
+                      layoutId="activeNav"
+                      className={`absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-full ${
+                        onDarkHero
+                          ? 'bg-[#ECC8B8]'
+                          : onLightHero
+                            ? 'bg-[#3E5079]'
+                            : 'bg-accent'
+                      }`}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </a>
+              )
+            })}
 
-            {/* CTA Button */}
+            {/* Primary Header CTA */}
             <a
               href="#contact"
               onClick={(e) => handleClick(e, '#contact')}
-              className="ml-4 px-5 py-2.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-dark transition-colors duration-200"
+              className={`ml-3 px-4 py-2 text-sm font-medium rounded-xl transition-colors duration-200 cursor-pointer ${
+                onDarkHero
+                  ? 'bg-[#ECC8B8] text-[#141A2B] hover:bg-[#F5D8CB]'
+                  : onLightHero
+                    ? 'bg-[#3E5079] text-[#FAF6F2] hover:bg-[#2D3B5B]'
+                    : 'bg-accent text-accent-foreground hover:bg-accent-hover'
+              }`}
             >
               {t('nav.hireMe')}
             </a>
 
-            {/* Language Dropdown */}
-            <LangDropdown lang={lang} setLang={setLang} className="ml-2" />
+            {/* Language Switcher */}
+            <LangDropdown
+              lang={lang}
+              setLang={setLang}
+              onDarkHero={onDarkHero}
+              className="ml-2"
+            />
 
-            {/* Dark Mode Toggle */}
+            {/* Theme Toggle */}
             <button
+              type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="ml-1 p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className={`ml-1 p-2.5 rounded-xl transition-colors cursor-pointer ${
+                onDarkHero
+                  ? 'text-[#F4EAE2]/85 hover:bg-white/10'
+                  : onLightHero
+                    ? 'text-[#32405C] hover:bg-[#3E5079]/10'
+                    : 'text-ink-muted hover:text-ink hover:bg-accent-soft'
+              }`}
               aria-label="Toggle dark mode"
             >
-              {darkMode ? (
-                <Sun size={18} className="text-neutral-400" />
-              ) : (
-                <Moon size={18} className="text-neutral-500" />
-              )}
+              {darkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
           </div>
 
           {/* Mobile Controls */}
           <div className="flex md:hidden items-center gap-1">
-            <LangDropdown lang={lang} setLang={setLang} />
+            <LangDropdown lang={lang} setLang={setLang} onDarkHero={onDarkHero} />
             <button
+              type="button"
               onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className={`p-2.5 rounded-xl transition-colors cursor-pointer ${
+                onDarkHero
+                  ? 'text-[#F4EAE2]'
+                  : onLightHero
+                    ? 'text-[#1B2438]'
+                    : 'text-ink-muted hover:text-ink'
+              }`}
               aria-label="Toggle dark mode"
             >
-              {darkMode ? (
-                <Sun size={18} className="text-neutral-400" />
-              ) : (
-                <Moon size={18} className="text-neutral-500" />
-              )}
+              {darkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
             <button
+              type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className={`p-2.5 rounded-xl transition-colors cursor-pointer ${
+                onDarkHero
+                  ? 'text-[#F4EAE2]'
+                  : onLightHero
+                    ? 'text-[#1B2438]'
+                    : 'text-ink'
+              }`}
               aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
             >
-              {mobileOpen ? (
-                <X size={20} className="text-neutral-700 dark:text-neutral-300" />
-              ) : (
-                <Menu size={20} className="text-neutral-700 dark:text-neutral-300" />
-              )}
+              {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="md:hidden bg-white/95 dark:bg-dark-bg/95 backdrop-blur-xl border-t border-neutral-200 dark:border-dark-border overflow-hidden"
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            className="md:hidden bg-bg/98 backdrop-blur-xl border-t border-border overflow-hidden"
           >
             <div className="section-padding py-4 flex flex-col gap-1">
-              {navKeys.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleClick(e, link.href)}
-                  className={`px-4 py-3 rounded-lg text-sm font-medium transition-colors
-                    ${
-                      activeSection === link.href.replace('#', '')
-                        ? 'text-primary bg-primary/5'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800'
+              {navKeys.map((link) => {
+                const isActive = activeSection === link.href.replace('#', '')
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={(e) => handleClick(e, link.href)}
+                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'text-accent bg-accent-soft'
+                        : 'text-ink-muted hover:text-ink hover:bg-surface'
                     }`}
-                >
-                  {t(link.key)}
-                </a>
-              ))}
+                  >
+                    {t(link.key)}
+                  </a>
+                )
+              })}
               <a
                 href="#contact"
                 onClick={(e) => handleClick(e, '#contact')}
-                className="mt-2 px-4 py-3 bg-primary text-white text-sm font-medium rounded-lg text-center"
+                className="mt-2 px-4 py-3 bg-accent text-accent-foreground text-sm font-medium rounded-xl text-center hover:bg-accent-hover transition-colors"
               >
                 {t('nav.hireMe')}
               </a>
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </header>

@@ -1,138 +1,274 @@
-import { motion } from 'framer-motion'
-import { ArrowDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { motion as Motion, useReducedMotion } from 'framer-motion'
+import {
+  ArrowDown,
+  Sunrise,
+  CloudSun,
+  Sunset,
+  Moon,
+  Flower2,
+  Sun,
+  Leaf,
+  Snowflake,
+  Clock,
+} from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
+import LiveScenery from '../components/LiveScenery'
+import { getLocalSeason, getLocalTimePhase } from '../components/sceneryThemes'
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.15, delayChildren: 0.3 } },
-}
+const TIME_OPTIONS = [
+  { id: 'auto', icon: Clock },
+  { id: 'morning', icon: Sunrise },
+  { id: 'day', icon: CloudSun },
+  { id: 'dusk', icon: Sunset },
+  { id: 'night', icon: Moon },
+]
 
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.4, 0.25, 1] } },
-}
+const SEASON_OPTIONS = [
+  { id: 'spring', icon: Flower2 },
+  { id: 'summer', icon: Sun },
+  { id: 'autumn', icon: Leaf },
+  { id: 'winter', icon: Snowflake },
+]
 
-export default function Hero() {
+export default function Hero({ onSceneryDarkChange }) {
   const { t } = useLanguage()
+  const prefersReducedMotion = useReducedMotion()
+  const sectionRef = useRef(null)
+
+  const [timeSelection, setTimeSelection] = useState('auto')
+  const [season, setSeason] = useState(() => getLocalSeason())
+  const [clockLabel, setClockLabel] = useState(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  )
+  const [autoPhase, setAutoPhase] = useState(() => getLocalTimePhase())
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date()
+      setAutoPhase(getLocalTimePhase(now))
+      setClockLabel(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+    }
+    const timer = setInterval(updateClock, 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const effectiveTime = timeSelection === 'auto' ? autoPhase : timeSelection
+  const isNight = effectiveTime === 'night'
+
+  useEffect(() => {
+    onSceneryDarkChange?.(isNight)
+  }, [isNight, onSceneryDarkChange])
+
+  const container = prefersReducedMotion
+    ? {}
+    : {
+        hidden: {},
+        show: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } },
+      }
+
+  const item = prefersReducedMotion
+    ? {}
+    : {
+        hidden: { opacity: 0, y: 20 },
+        show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+      }
+
+  const scrollTo = (e, selector) => {
+    e.preventDefault()
+    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleGlassMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100
+    const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100
+    e.currentTarget.style.setProperty('--glass-x', `${x.toFixed(1)}%`)
+    e.currentTarget.style.setProperty('--glass-y', `${y.toFixed(1)}%`)
+  }
 
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="relative min-h-screen flex items-center section-padding overflow-hidden"
+      className="relative min-h-[100svh] flex flex-col justify-between pt-28 pb-8 md:pt-32 md:pb-10 section-padding overflow-hidden"
     >
-      {/* Subtle background grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] bg-[size:4rem_4rem] dark:bg-[linear-gradient(to_right,#1a1a2e_1px,transparent_1px),linear-gradient(to_bottom,#1a1a2e_1px,transparent_1px)] opacity-50" />
+      {/* Live Adaptable 2.5D 4-Season Scenery */}
+      <LiveScenery timePhase={effectiveTime} season={season} containerRef={sectionRef} />
 
-      {/* Gradient orb */}
-      <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] dark:bg-primary/5" />
+      {/* Main Content sitting cleanly in the open sky */}
+      <div className="section-container relative z-10 flex-1 flex flex-col justify-center">
+        <Motion.div
+          variants={container}
+          initial={prefersReducedMotion ? false : 'hidden'}
+          animate="show"
+          className="max-w-3xl mx-auto text-center pb-24 sm:pb-28 md:pb-32"
+        >
+          {/* Positioning Eyebrow */}
+          <Motion.p
+            variants={item}
+            className={`font-mono text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase mb-4 transition-colors duration-500 ${
+              isNight ? 'text-[#ECC8B8]' : 'text-[#3E5079]'
+            }`}
+          >
+            {t('hero.label')}
+          </Motion.p>
 
-      <div className="section-container relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Text */}
-          <motion.div variants={container} initial="hidden" animate="show">
-            <motion.p variants={item} className="section-label">
-              {t('hero.label')}
-            </motion.p>
-
-            <motion.h1
-              variants={item}
-              className="font-headline font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight leading-[1.08] text-neutral-900 dark:text-white"
+          {/* High-contrast Editorial Headline */}
+          <Motion.h1
+            variants={item}
+            className={`font-headline font-bold text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] tracking-[-0.03em] leading-[1.08] text-balance transition-colors duration-500 ${
+              isNight ? 'text-[#F4EAE2]' : 'text-[#1B2438]'
+            }`}
+          >
+            {t('hero.titleLine1')}
+            <br />
+            {t('hero.titleLine2')}{' '}
+            <span
+              className={`italic font-semibold whitespace-nowrap transition-colors duration-500 ${
+                isNight ? 'text-[#ECC8B8]' : 'text-[#B5614E]'
+              }`}
             >
-              {t('hero.titleLine1')}
-              <br />
-              {t('hero.titleLine2')}
-              <br />
-              {t('hero.titleLine3')}{' '}
-              <span className="relative inline-block">
-                <span className="relative z-10">{t('hero.titleHighlight')}</span>
-                <motion.span
-                  className="absolute bottom-1 left-0 right-0 h-3 bg-primary/20 dark:bg-primary/30 rounded-sm -z-0"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: 1.2, duration: 0.6, ease: 'easeOut' }}
-                  style={{ originX: 0 }}
+              {t('hero.titleHighlight')}.
+            </span>
+          </Motion.h1>
+
+          {/* Concise Subheadline */}
+          <Motion.p
+            variants={item}
+            className={`mt-6 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed transition-colors duration-500 ${
+              isNight ? 'text-[#D3DCEB]' : 'text-[#32405C]'
+            }`}
+          >
+            {t('hero.description')}
+          </Motion.p>
+
+          {/* Primary & Secondary CTAs — Apple Liquid Glass + Frosted Glass */}
+          <Motion.div
+            variants={item}
+            className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-4"
+          >
+            <a
+              href="#projects"
+              onClick={(e) => scrollTo(e, '#projects')}
+              onPointerMove={handleGlassMove}
+              className={`liquid-glass-btn group inline-flex items-center gap-2 px-7 py-3.5 text-sm font-semibold tracking-[0.01em] cursor-pointer ${
+                isNight ? 'liquid-glass-primary-night' : 'liquid-glass-primary-light'
+              }`}
+            >
+              <span className="relative z-10 inline-flex items-center gap-2">
+                {t('hero.viewProjects')}
+                <ArrowDown
+                  size={16}
+                  aria-hidden="true"
+                  className="group-hover:translate-y-0.5 transition-transform duration-200"
                 />
               </span>
-              .
-            </motion.h1>
+            </a>
 
-            <motion.p
-              variants={item}
-              className="mt-6 text-lg text-neutral-500 dark:text-neutral-400 max-w-lg leading-relaxed"
+            <a
+              href="#contact"
+              onClick={(e) => scrollTo(e, '#contact')}
+              onPointerMove={handleGlassMove}
+              className={`liquid-glass-btn inline-flex items-center px-7 py-3.5 text-sm font-semibold tracking-[0.01em] cursor-pointer ${
+                isNight ? 'liquid-glass-secondary-night' : 'liquid-glass-secondary-light'
+              }`}
             >
-              {t('hero.description')}
-            </motion.p>
+              <span className="relative z-10">{t('hero.getInTouch')}</span>
+            </a>
+          </Motion.div>
+        </Motion.div>
+      </div>
 
-            <motion.div variants={item} className="mt-10 flex flex-wrap gap-4">
-              <a
-                href="#projects"
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.querySelector('#projects')?.scrollIntoView({ behavior: 'smooth' })
-                }}
-                className="group inline-flex items-center gap-2 px-6 py-3.5 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary-dark transition-all duration-200 shadow-lg shadow-primary/25"
-              >
-                {t('hero.viewProjects')}
-                <ArrowDown size={16} className="group-hover:translate-y-0.5 transition-transform" />
-              </a>
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })
-                }}
-                className="inline-flex items-center px-6 py-3.5 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 text-sm font-medium rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-all duration-200"
-              >
-                {t('hero.getInTouch')}
-              </a>
-            </motion.div>
-          </motion.div>
-
-          {/* Decorative visual */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
-            className="hidden lg:block relative"
-          >
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-              {/* Abstract code visual */}
-              <div className="absolute inset-0 p-8 font-mono text-sm text-neutral-400 dark:text-neutral-600 leading-relaxed overflow-hidden select-none">
-                <div className="space-y-2 opacity-60">
-                  <p><span className="text-primary">const</span> portfolio = {'{'}</p>
-                  <p className="pl-4">name: <span className="text-emerald-500">"Kennedy Wang"</span>,</p>
-                  <p className="pl-4">role: <span className="text-emerald-500">"Computer Science Student"</span>,</p>
-                  <p className="pl-4">passion: <span className="text-emerald-500">"Building things"</span>,</p>
-                  <p className="pl-4">semester: <span className="text-amber-500">6</span>,</p>
-                  <p className="pl-4">skills: [</p>
-                  <p className="pl-8"><span className="text-emerald-500">"React"</span>,</p>
-                  <p className="pl-8"><span className="text-emerald-500">"Node.js"</span>,</p>
-                  <p className="pl-8"><span className="text-emerald-500">"TypeScript"</span>,</p>
-                  <p className="pl-8"><span className="text-emerald-500">"Python"</span>,</p>
-                  <p className="pl-4">],</p>
-                  <p className="pl-4">available: <span className="text-primary">true</span>,</p>
-                  <p>{'}'};
-                  </p>
-                </div>
-              </div>
-              {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-neutral-100 dark:from-neutral-800 via-transparent to-transparent" />
+      {/* Live Scenery Interactive Controls Dock — Apple Frosted Liquid Glass */}
+      <div className="section-container relative z-10">
+        <div
+          onPointerMove={handleGlassMove}
+          className={`liquid-glass-dock flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-2xl lg:rounded-full ${
+            isNight ? 'liquid-glass-dock-night' : 'liquid-glass-dock-light'
+          }`}
+        >
+          {/* Time of day controls */}
+          <div className="relative z-10 flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+            <span
+              className={`font-mono text-[11px] font-medium uppercase tracking-wider mr-1.5 flex items-center gap-1.5 ${
+                isNight ? 'text-[#F4EAE2]/85' : 'text-[#141C2E]/80'
+              }`}
+            >
+              <span>{clockLabel}</span>
+              <span className="opacity-45">•</span>
+              <span>{t('hero.scenery.timeLabel')}</span>
+            </span>
+            <div
+              className="flex flex-wrap items-center gap-1"
+              role="group"
+              aria-label={t('hero.scenery.timeLabel')}
+            >
+              {TIME_OPTIONS.map((opt) => {
+                const active = timeSelection === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTimeSelection(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 active:scale-[0.96] cursor-pointer ${
+                      active
+                        ? isNight
+                          ? 'liquid-glass-chip-active-night'
+                          : 'liquid-glass-chip-active-light'
+                        : isNight
+                          ? 'text-[#F4EAE2]/85 hover:text-white hover:bg-white/14 border border-transparent'
+                          : 'text-[#141C2E]/80 hover:text-[#141C2E] hover:bg-white/30 border border-transparent'
+                    }`}
+                  >
+                    <opt.icon size={13} aria-hidden="true" />
+                    <span>{t(`hero.scenery.${opt.id}`)}</span>
+                  </button>
+                )
+              })}
             </div>
+          </div>
 
-            {/* Floating badge */}
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -bottom-4 -left-4 bg-white dark:bg-dark-surface shadow-xl rounded-xl px-4 py-3 border border-neutral-100 dark:border-dark-border"
+          {/* 4-Season controls */}
+          <div className="relative z-10 flex flex-wrap items-center justify-center sm:justify-end gap-1.5">
+            <span
+              className={`font-mono text-[11px] font-medium uppercase tracking-wider mr-1 hidden md:inline ${
+                isNight ? 'text-[#F4EAE2]/80' : 'text-[#141C2E]/75'
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                  {t('hero.availableBadge')}
-                </span>
-              </div>
-            </motion.div>
-          </motion.div>
+              {t('hero.scenery.seasonLabel')}
+            </span>
+            <div
+              className="flex flex-wrap items-center gap-1"
+              role="group"
+              aria-label={t('hero.scenery.seasonLabel')}
+            >
+              {SEASON_OPTIONS.map((opt) => {
+                const active = season === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSeason(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 active:scale-[0.96] cursor-pointer ${
+                      active
+                        ? isNight
+                          ? 'liquid-glass-chip-active-night'
+                          : 'liquid-glass-chip-active-light'
+                        : isNight
+                          ? 'text-[#F4EAE2]/85 hover:text-white hover:bg-white/14 border border-transparent'
+                          : 'text-[#141C2E]/80 hover:text-[#141C2E] hover:bg-white/30 border border-transparent'
+                    }`}
+                  >
+                    <opt.icon size={13} aria-hidden="true" />
+                    <span>{t(`hero.scenery.${opt.id}`)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

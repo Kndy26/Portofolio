@@ -13,6 +13,7 @@ import Skills from './sections/Skills'
 import Contact from './sections/Contact'
 
 export default function App() {
+  const [heroIsDark, setHeroIsDark] = useState(false)
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('theme')
@@ -35,9 +36,9 @@ export default function App() {
   return (
     <LanguageProvider>
       <ScrollProgress />
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} heroIsDark={heroIsDark} />
       <main>
-        <Hero />
+        <Hero onSceneryDarkChange={setHeroIsDark} />
         <About />
         <Projects />
         <Skills />
