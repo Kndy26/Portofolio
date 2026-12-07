@@ -1,303 +1,196 @@
-import { useEffect, useState } from 'react'
-import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { ExternalLink, Globe, Smartphone, Terminal, Gamepad2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { motion as Motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, ChevronDown, ChevronUp, ExternalLink, Layers, Sparkles } from 'lucide-react'
 import { GithubIcon } from '../components/BrandIcons'
 import SectionReveal from '../components/SectionReveal'
+import ProjectKineticVisual from '../components/projects/ProjectKineticVisual'
+import ProjectCaseStudyModal from '../components/projects/ProjectCaseStudyModal'
+import GitHubArchiveStrip from '../components/projects/GitHubArchiveStrip'
+import { FEATURED_PROJECTS, FEATURED_REPO_URLS } from '../data/projectsData'
 import { useLanguage } from '../i18n/LanguageContext'
 import { fetchGitHubLanguages, fetchGitHubProjects } from './githubProjects'
 
-const categoryKeys = [
+const CATEGORY_KEYS = [
   { key: 'projects.filterAll', value: 'All' },
   { key: 'projects.filterWeb', value: 'Web' },
   { key: 'projects.filterMobile', value: 'Mobile' },
   { key: 'projects.filterOther', value: 'Other' },
 ]
 
-// Curated Fuji Morning-harmonized visual themes for each project preview header
-const featuredProjects = [
-  {
-    id: 1,
-    title: 'CyberSafe Youth',
-    description:
-      'Interactive React SPA teaching teens to spot online manipulation and cyber grooming across gaming and chat platforms.',
-    tech: ['React', 'Tailwind CSS', 'Firebase'],
-    category: 'Web',
-    previewType: 'web',
-    previewUrl: 'website-cybersafe-youth.web.app',
-    github: 'https://github.com/Kndy26/website-cybersafe-youth',
-    live: 'https://website-cybersafe-youth.web.app/',
-    palette: ['#2B3958', '#3E5079', '#7989A7'],
-    image: null,
-  },
-  {
-    id: 8,
-    title: 'Digital Empathy Campaign',
-    description:
-      'Awareness web platform built to promote digital empathy and healthier online interactions through interactive storytelling.',
-    tech: ['React', 'Vite', 'Tailwind CSS', 'Firebase'],
-    category: 'Web',
-    previewType: 'web',
-    previewUrl: 'digital-empathy-cyber.web.app',
-    github: 'https://github.com/Kndy26/Digital-Empathy-Campaign-Website',
-    live: 'https://digital-empathy-cyber.web.app/',
-    palette: ['#5D495C', '#8C6E81', '#ECC8B8'],
-    image: null,
-  },
-  {
-    id: 3,
-    title: 'Simple Running Path Generator',
-    description:
-      'Flutter app that calculates closed-loop running routes from target step counts, or snaps free-hand shapes onto real streets.',
-    tech: ['Flutter', 'Dart', 'OpenRouteService API'],
-    category: 'Mobile',
-    previewType: 'mobile',
-    previewUrl: 'Running Loop Planner',
-    github: 'https://github.com/Kndy26/running_app',
-    live: null,
-    palette: ['#2F475E', '#53728F', '#C0B7BE'],
-    image: null,
-  },
-  {
-    id: 7,
-    title: 'MuGenGym App',
-    description:
-      'Flutter & Firebase mobile platform streamlining gym operations by connecting Admins and Members with role-based access.',
-    tech: ['Flutter', 'Dart', 'Firebase'],
-    category: 'Mobile',
-    previewType: 'mobile',
-    previewUrl: 'Role-Based Gym Suite',
-    github: 'https://github.com/Kndy26/gym_member',
-    live: null,
-    palette: ['#6E4A47', '#A4695C', '#ECC8B8'],
-    image: null,
-  },
-  {
-    id: 5,
-    title: 'Jet Lag Sleep Optimizer',
-    description:
-      'Python desktop utility that analyzes departure and destination time zones to generate actionable sleep-shift schedules for travelers.',
-    tech: ['Python', 'CustomTkinter', 'GeoPy', 'timezonefinder'],
-    category: 'Other',
-    previewType: 'desktop',
-    previewUrl: 'jetlag_optimizer.py',
-    github: 'https://github.com/Kndy26/jetlag-optimizer',
-    live: null,
-    palette: ['#293D5C', '#4A688D', '#97A8C2'],
-    image: null,
-  },
-  {
-    id: 4,
-    title: 'Temple of Banaspati FPS Game',
-    description:
-      '3D horror first-person shooter built in Unity & C# featuring atmospheric exploration, spatial puzzles, and enemy encounters.',
-    tech: ['Unity', 'C#', '3D Level Design'],
-    category: 'Other',
-    previewType: 'game',
-    previewUrl: 'Unity 3D • C#',
-    github: 'https://github.com/Kndy26/Temple-of-Banaspati-FPS',
-    live: null,
-    palette: ['#1E3738', '#33585A', '#7989A7'],
-    image: null,
-  },
-]
+function BentoProjectCard({ project, isPrimarySpotlight, isBentoMode, t, onOpen }) {
+  const triggerBtnRef = useRef(null)
 
-const featuredRepoUrls = new Set(featuredProjects.map(({ github }) => github.toLowerCase()))
-
-const githubPalettes = [
-  ['#2B3958', '#4A5F8A', '#C0B7BE'],
-  ['#5C4959', '#8A6F82', '#ECC8B8'],
-  ['#2D4559', '#56748F', '#B6C3D4'],
-  ['#614746', '#996A60', '#F4EAE2'],
-]
-
-function ProjectPreview({ project }) {
-  const [c1, c2, c3] = project.palette || githubPalettes[0]
-
-  // Ready for real screenshots: drop an image path on any project to render it natively
-  if (project.image) {
-    return (
-      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-surface">
-        <img
-          src={project.image}
-          alt={`${project.title} preview`}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-      </div>
-    )
+  const handleGlassMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100
+    const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100
+    e.currentTarget.style.setProperty('--glass-x', `${x.toFixed(1)}%`)
+    e.currentTarget.style.setProperty('--glass-y', `${y.toFixed(1)}%`)
   }
 
-  return (
-    <div
-      aria-hidden="true"
-      className="relative aspect-[16/10] w-full overflow-hidden border-b border-border flex items-end justify-center px-6 pt-6"
-      style={{
-        background: `linear-gradient(145deg, ${c1} 0%, ${c2} 62%, ${c3} 100%)`,
-      }}
-    >
-      {/* Topographic Fuji contour bands inside preview */}
-      <svg
-        className="absolute inset-0 w-full h-full opacity-35"
-        viewBox="0 0 600 360"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0 110 C 150 70, 320 155, 600 95"
-          fill="none"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M0 195 C 190 235, 390 155, 600 205"
-          fill="none"
-          stroke="rgba(255,255,255,0.35)"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M0 280 C 210 245, 380 315, 600 265"
-          fill="none"
-          stroke="rgba(255,255,255,0.28)"
-          strokeWidth="1.2"
-        />
-      </svg>
+  const openModal = () => {
+    onOpen(project, triggerBtnRef)
+  }
 
-      {/* Device / App Window Mockup Frame matching project type */}
-      {project.previewType === 'mobile' ? (
-        <div className="relative z-10 w-44 h-[86%] rounded-t-[26px] border-x-[3px] border-t-[3px] border-white/30 bg-[#111625]/75 backdrop-blur-md p-3.5 shadow-2xl transition-transform duration-300 group-hover:-translate-y-1">
-          <div className="w-12 h-1.5 rounded-full bg-white/30 mx-auto mb-3.5" />
-          <div className="flex items-center gap-2 mb-3">
-            <Smartphone size={13} className="text-[#ECC8B8]" />
-            <span className="font-mono text-[10px] text-[#F4EAE2]/85 truncate">
-              {project.previewUrl || project.title}
+  const itemKey = `projects.items.${project.slug}`
+  const role = t(`${itemKey}.role`)
+  const description = t(`${itemKey}.description`)
+  const rawHighlights = t(`${itemKey}.highlights`)
+  const firstHighlight = Array.isArray(rawHighlights) ? rawHighlights[0] : null
+
+  const spanClass = isBentoMode ? project.bentoSpan : ''
+  const useHorizontalSplit = isBentoMode && isPrimarySpotlight
+
+  return (
+    <article
+      onPointerMove={handleGlassMove}
+      onClick={openModal}
+      className={`bento-glass-card group cursor-pointer flex flex-col ${
+        useHorizontalSplit ? 'lg:grid lg:grid-cols-12' : ''
+      } ${spanClass}`}
+    >
+      {/* Bespoke Coded Kinetic Visual Header */}
+      <div
+        className={`relative overflow-hidden ${
+          useHorizontalSplit
+            ? 'lg:col-span-6 xl:col-span-7 min-h-[250px] sm:min-h-[290px] lg:min-h-[340px] border-b lg:border-b-0 lg:border-r border-border/60'
+            : 'aspect-[16/10] border-b border-border/60'
+        }`}
+      >
+        <ProjectKineticVisual
+          visualId={project.visualId}
+          palette={project.palette}
+          className="h-full w-full"
+        />
+
+        {/* Flagship badge */}
+        {project.flagship && (
+          <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-[#111625]/72 backdrop-blur-md px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4EAE2] shadow-sm">
+            <Sparkles size={11} className="text-[#ECC8B8]" aria-hidden="true" />
+            <span>
+              {project.flagship === 'primary'
+                ? t('projects.flagshipPrimary')
+                : t('projects.flagshipSecondary')}
             </span>
           </div>
-          <div className="space-y-2">
-            <div className="h-10 rounded-lg bg-white/12 border border-white/10" />
-            <div className="grid grid-cols-2 gap-2">
-              <div className="h-12 rounded-lg bg-[#ECC8B8]/25 border border-[#ECC8B8]/20" />
-              <div className="h-12 rounded-lg bg-white/10 border border-white/10" />
-            </div>
-            <div className="h-2.5 w-3/4 rounded-full bg-white/20" />
-          </div>
-        </div>
-      ) : (
-        <div className="relative z-10 w-full max-w-[92%] h-[84%] rounded-t-xl border-x border-t border-white/25 bg-[#111625]/72 backdrop-blur-md shadow-2xl overflow-hidden transition-transform duration-300 group-hover:-translate-y-1">
-          {/* Window chrome */}
-          <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-white/12 bg-white/5">
-            <span className="h-2 w-2 rounded-full bg-[#ECC8B8]/80" />
-            <span className="h-2 w-2 rounded-full bg-white/35" />
-            <span className="h-2 w-2 rounded-full bg-white/25" />
-            <div className="ml-2 flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-[#F4EAE2]/80 truncate">
-              {project.previewType === 'game' ? (
-                <Gamepad2 size={11} className="shrink-0 text-[#ECC8B8]" />
-              ) : project.previewType === 'desktop' ? (
-                <Terminal size={11} className="shrink-0 text-[#ECC8B8]" />
-              ) : (
-                <Globe size={11} className="shrink-0 text-[#ECC8B8]" />
-              )}
-              <span className="truncate">{project.previewUrl || project.title}</span>
-            </div>
-          </div>
-          {/* Abstract UI structure */}
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="h-3 w-2/5 rounded-full bg-[#F4EAE2]/30" />
-              <div className="h-5 w-16 rounded-md bg-[#ECC8B8]/30 border border-[#ECC8B8]/25" />
-            </div>
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
-              <div className="col-span-2 h-16 rounded-lg bg-white/10 border border-white/10" />
-              <div className="h-16 rounded-lg bg-[#ECC8B8]/18 border border-[#ECC8B8]/20" />
-            </div>
-            <div className="flex gap-2">
-              <div className="h-2 w-1/3 rounded-full bg-white/18" />
-              <div className="h-2 w-1/4 rounded-full bg-white/12" />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
+        )}
+      </div>
 
-function ProjectCard({ project, t, reducedMotion }) {
-  return (
-    <Motion.article
-      layout={!reducedMotion}
-      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={reducedMotion ? undefined : { opacity: 0, y: 12 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col rounded-2xl overflow-hidden bg-elevated border border-border hover:border-border-strong transition-all duration-200 shadow-xs hover:shadow-md"
-    >
-      {/* Visual Preview Header */}
-      <ProjectPreview project={project} />
+      {/* Editorial Content Body */}
+      <div
+        className={`relative z-10 flex flex-1 flex-col p-5 sm:p-6 ${
+          useHorizontalSplit ? 'lg:col-span-6 xl:col-span-5 lg:p-7 justify-between' : ''
+        }`}
+      >
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-mono text-[11px] font-medium text-accent-warm truncate">
+              {role}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="font-mono text-[10px] text-ink-subtle">{project.year}</span>
+              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface/90 text-ink-muted border border-border">
+                {project.category}
+              </span>
+            </div>
+          </div>
 
-      {/* Content Body */}
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-headline font-bold text-xl text-ink tracking-tight">
+          <h3
+            className={`mt-2 font-headline font-bold text-ink tracking-[-0.02em] leading-snug ${
+              useHorizontalSplit ? 'text-2xl sm:text-[1.75rem]' : 'text-xl'
+            }`}
+          >
             {project.title}
           </h3>
-          <span className="shrink-0 font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-md bg-surface text-ink-muted border border-border">
-            {project.category}
-          </span>
+
+          <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-ink-muted">
+            {description}
+          </p>
+
+          {/* Extra highlight callout for Primary Flagship */}
+          {useHorizontalSplit && firstHighlight && (
+            <p className="mt-4 rounded-xl border border-border/80 bg-surface/70 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-ink">
+              {firstHighlight}
+            </p>
+          )}
         </div>
 
-        {project.description && (
-          <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-ink-muted flex-1">
-            {project.description}
-          </p>
-        )}
-
-        {/* Tech Stack Tags */}
-        {project.tech.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies used">
+        <div className="mt-5">
+          {/* Tech Stack Tags */}
+          <ul className="flex flex-wrap gap-1.5" aria-label="Technologies used">
             {project.tech.slice(0, 5).map((technology) => (
               <li
                 key={technology}
-                className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-accent-soft text-accent"
+                className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-accent-soft text-accent"
               >
                 {technology}
               </li>
             ))}
           </ul>
-        )}
 
-        {/* Permanent Action Links (always visible — desktop, touch, keyboard accessible) */}
-        <div className="mt-6 pt-4 border-t border-border flex flex-wrap items-center gap-3">
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-medium hover:bg-accent-hover transition-colors cursor-pointer"
+          {/* Action Row (semantic button + external links with stopPropagation) */}
+          <div className="mt-5 pt-4 border-t border-border/80 flex flex-wrap items-center justify-between gap-2.5">
+            <button
+              ref={triggerBtnRef}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                openModal()
+              }}
+              className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent-hover cursor-pointer"
             >
-              <ExternalLink size={14} aria-hidden="true" />
-              <span>{t('projects.liveDemo')}</span>
-            </a>
-          )}
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border-strong bg-bg text-ink text-xs font-medium hover:bg-surface transition-colors cursor-pointer"
-            >
-              <GithubIcon size={14} />
-              <span>{t('projects.code')}</span>
-            </a>
-          )}
+              <Layers size={13} aria-hidden="true" />
+              <span>{t('projects.exploreCaseStudy')}</span>
+              <ArrowUpRight
+                size={13}
+                aria-hidden="true"
+                className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {project.live && (
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-strong bg-elevated/90 text-ink text-xs font-medium hover:bg-surface cursor-pointer"
+                >
+                  <ExternalLink size={13} aria-hidden="true" />
+                  <span>{t('projects.liveDemo')}</span>
+                </a>
+              )}
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`${project.title} ${t('projects.code')}`}
+                  className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-strong bg-elevated/90 text-ink text-xs font-medium hover:bg-surface cursor-pointer"
+                >
+                  <GithubIcon size={13} />
+                  <span className="hidden sm:inline">{t('projects.code')}</span>
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    </Motion.article>
+    </article>
   )
 }
 
-export default function Projects() {
+export default function Projects({ season = 'spring' }) {
   const { t } = useLanguage()
   const prefersReducedMotion = useReducedMotion()
   const [filter, setFilter] = useState('All')
+  const [showAll, setShowAll] = useState(false)
   const [githubProjects, setGitHubProjects] = useState([])
+  const [activeProject, setActiveProject] = useState(null)
+  const modalReturnFocusRef = useRef(null)
+  const revealAnchorRef = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -307,26 +200,13 @@ export default function Projects() {
       const projects = await fetchGitHubProjects(signal)
       if (signal.aborted) return
 
-      const newProjects = projects
-        .filter(({ github }) => !featuredRepoUrls.has(github.toLowerCase()))
+      const extraProjects = projects
+        .filter(({ github }) => !FEATURED_REPO_URLS.has(github.toLowerCase()))
         .filter(({ github }) => !github.toLowerCase().endsWith('/portofolio'))
-        .map((project, index) => ({
-          ...project,
-          previewType:
-            project.category === 'Mobile'
-              ? 'mobile'
-              : project.category === 'Web'
-                ? 'web'
-                : 'desktop',
-          previewUrl: project.live
-            ? project.live.replace(/^https?:\/\//, '').replace(/\/$/, '')
-            : project.title,
-          palette: githubPalettes[index % githubPalettes.length],
-          image: null,
-        }))
-      setGitHubProjects(newProjects)
 
-      for (const { id, languagesUrl } of newProjects) {
+      setGitHubProjects(extraProjects)
+
+      for (const { id, languagesUrl } of extraProjects) {
         if (signal.aborted) return
 
         const languages = await fetchGitHubLanguages(languagesUrl, signal)
@@ -347,17 +227,62 @@ export default function Projects() {
     return () => controller.abort()
   }, [])
 
-  const projects = [...featuredProjects, ...githubProjects]
-  const filtered = filter === 'All' ? projects : projects.filter((p) => p.category === filter)
+  const filteredFeatured =
+    filter === 'All'
+      ? FEATURED_PROJECTS
+      : FEATURED_PROJECTS.filter((p) => p.category === filter)
 
+  const filteredArchive =
+    filter === 'All'
+      ? githubProjects
+      : githubProjects.filter((p) => p.category === filter)
+
+  const allProjects = [...FEATURED_PROJECTS, ...githubProjects]
   const countFor = (value) =>
-    value === 'All' ? projects.length : projects.filter((p) => p.category === value).length
+    value === 'All'
+      ? allProjects.length
+      : allProjects.filter((p) => p.category === value).length
+
+  const isBentoMode = filter === 'All'
+  const highlightedProjects = isBentoMode ? filteredFeatured.slice(0, 3) : filteredFeatured
+  const remainingProjects = isBentoMode ? filteredFeatured.slice(3) : []
+  const hiddenCount = remainingProjects.length + filteredArchive.length
+  const hasExpandable = isBentoMode && hiddenCount > 0
+
+  const seeMoreLabel = t('projects.seeMore').replace('{count}', String(hiddenCount))
+
+  const handleOpenProject = (project, triggerRef) => {
+    modalReturnFocusRef.current = triggerRef?.current ?? null
+    setActiveProject(project)
+  }
+
+  const handleCollapse = () => {
+    setShowAll(false)
+    revealAnchorRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    })
+  }
 
   return (
-    <section id="projects" className="py-24 md:py-32 section-padding bg-bg border-t border-border/60">
+    <section
+      id="projects"
+      data-season={season}
+      className="projects-season-stage py-24 md:py-32 section-padding bg-bg border-t border-border/60"
+    >
       <div className="section-container">
         <SectionReveal>
-          <p className="section-label">{t('projects.label')}</p>
+          <div className="flex flex-wrap items-center gap-2.5 mb-3">
+            <p className="section-label !mb-0">{t('projects.label')}</p>
+            <span
+              aria-hidden="true"
+              className="h-1 w-1 rounded-full bg-border-strong"
+            />
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
+              {t(`hero.scenery.${season}`)}
+            </span>
+          </div>
+
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h2 className="section-heading">{t('projects.heading')}</h2>
@@ -366,13 +291,13 @@ export default function Projects() {
               </p>
             </div>
 
-            {/* Category Filter Pills with Live Item Counts */}
+            {/* Category Filter Pills with Live Counts & Tactile Feedback */}
             <div
               className="flex flex-wrap gap-2"
               role="group"
               aria-label="Filter projects by category"
             >
-              {categoryKeys.map((cat) => {
+              {CATEGORY_KEYS.map((cat) => {
                 const active = filter === cat.value
                 return (
                   <button
@@ -380,10 +305,10 @@ export default function Projects() {
                     type="button"
                     onClick={() => setFilter(cat.value)}
                     aria-pressed={active}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border transition-colors cursor-pointer ${
+                    className={`tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border cursor-pointer ${
                       active
                         ? 'bg-accent text-accent-foreground border-accent shadow-xs'
-                        : 'bg-elevated text-ink-muted border-border hover:text-ink hover:border-border-strong'
+                        : 'bg-elevated/85 text-ink-muted border-border hover:text-ink hover:border-border-strong'
                     }`}
                   >
                     <span>{t(cat.key)}</span>
@@ -403,24 +328,137 @@ export default function Projects() {
           </div>
         </SectionReveal>
 
-        {/* Balanced 2-Column Project Grid */}
-        <div className="mt-10 grid md:grid-cols-2 gap-6">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project) => (
-              <ProjectCard
+        {/* Primary Highlighted Bento Rows (crisp key={filter} transition — zero FLIP/CSS conflict on rapid tab switching) */}
+        <Motion.div
+          key={filter}
+          initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0.12 : 0.22, ease: [0.23, 1, 0.32, 1] }}
+        >
+          <div
+            className={`mt-10 grid gap-6 ${
+              isBentoMode ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1 md:grid-cols-2'
+            }`}
+          >
+            {highlightedProjects.map((project) => (
+              <BentoProjectCard
                 key={project.id}
                 project={project}
+                isPrimarySpotlight={project.flagship === 'primary'}
+                isBentoMode={isBentoMode}
                 t={t}
-                reducedMotion={prefersReducedMotion}
+                onOpen={handleOpenProject}
               />
             ))}
-          </AnimatePresence>
-        </div>
+          </div>
 
-        {filtered.length === 0 && (
+          {/* Collapsible Blurred Preview -> Smooth Reveal for Row 3+ in 'All' mode */}
+          {hasExpandable && (
+            <div ref={revealAnchorRef} className="mt-6">
+              {!showAll ? (
+                <div className="relative">
+                  {/* Blurred Row 3 Peek (non-interactive & skipped by keyboard/screen readers) */}
+                  <div
+                    aria-hidden="true"
+                    inert
+                    className="max-h-[250px] sm:max-h-[275px] overflow-hidden rounded-3xl pointer-events-none select-none"
+                  >
+                    <div className="projects-blur-veil grid grid-cols-1 lg:grid-cols-12 gap-6">
+                      {remainingProjects.slice(0, 2).map((project) => (
+                        <BentoProjectCard
+                          key={project.id}
+                          project={project}
+                          isPrimarySpotlight={false}
+                          isBentoMode={true}
+                          t={t}
+                          onOpen={() => {}}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Smooth Atmospheric Fog Curtain + Centered See More CTA */}
+                  <div className="projects-reveal-fog absolute inset-0 flex items-end justify-center pb-6 sm:pb-8">
+                    <button
+                      type="button"
+                      aria-expanded="false"
+                      onClick={() => setShowAll(true)}
+                      className="tactile-press group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-accent text-accent-foreground text-sm font-semibold shadow-lg hover:bg-accent-hover cursor-pointer"
+                    >
+                      <span>{seeMoreLabel}</span>
+                      <ChevronDown
+                        size={16}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover:translate-y-0.5"
+                      />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0.65, filter: 'blur(6px)', y: 10 }
+                  }
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 1, filter: 'blur(0px)', y: 0 }
+                  }
+                  transition={{ duration: prefersReducedMotion ? 0.16 : 0.38, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    {remainingProjects.map((project) => (
+                      <BentoProjectCard
+                        key={project.id}
+                        project={project}
+                        isPrimarySpotlight={false}
+                        isBentoMode={true}
+                        t={t}
+                        onOpen={handleOpenProject}
+                      />
+                    ))}
+                  </div>
+
+                  <GitHubArchiveStrip projects={filteredArchive} t={t} />
+
+                  <div className="mt-10 flex justify-center">
+                    <button
+                      type="button"
+                      aria-expanded="true"
+                      onClick={handleCollapse}
+                      className="tactile-press group inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border-strong bg-elevated text-ink text-xs sm:text-sm font-semibold hover:bg-surface cursor-pointer"
+                    >
+                      <span>{t('projects.showLess')}</span>
+                      <ChevronUp
+                        size={15}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover:-translate-y-0.5"
+                      />
+                    </button>
+                  </div>
+                </Motion.div>
+              )}
+            </div>
+          )}
+
+          {/* Show GitHub Archive directly when filtering by a specific category */}
+          {!isBentoMode && <GitHubArchiveStrip projects={filteredArchive} t={t} />}
+        </Motion.div>
+
+        {filteredFeatured.length === 0 && filteredArchive.length === 0 && (
           <p className="mt-12 text-center text-sm text-ink-muted">{t('projects.emptyCategory')}</p>
         )}
       </div>
+
+      {/* Accessible Apple Liquid Glass Case Study Modal */}
+      <ProjectCaseStudyModal
+        project={activeProject}
+        onClose={() => setActiveProject(null)}
+        t={t}
+        returnFocusRef={modalReturnFocusRef}
+      />
     </section>
   )
 }

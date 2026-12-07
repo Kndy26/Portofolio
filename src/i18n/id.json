@@ -56,14 +56,125 @@
   "projects": {
     "label": "KARYA TERPILIH",
     "heading": "Proyek yang Pernah Dibangun",
-    "subtitle": "Aplikasi web produksi, aplikasi mobile lintas platform, utilitas desktop, dan proyek interaktif — lengkap dengan kode sumber serta demo langsung.",
+    "subtitle": "Eksplorasi sistem web full-stack, aplikasi mobile lintas platform, utilitas desktop, hingga game 3D — klik kartu untuk melihat arsitektur dan studi kasusnya.",
     "filterAll": "Semua",
     "filterWeb": "Web",
     "filterMobile": "Mobile",
     "filterOther": "Desktop & Game",
     "code": "Kode Sumber",
     "liveDemo": "Demo Langsung",
-    "emptyCategory": "Belum ada proyek di kategori ini."
+    "exploreCaseStudy": "Lihat Arsitektur",
+    "flagshipPrimary": "Flagship Terbaru",
+    "flagshipSecondary": "Pilihan Utama",
+    "seeMore": "Lihat {count} Proyek Lainnya",
+    "showLess": "Tampilkan Lebih Sedikit",
+    "emptyCategory": "Belum ada proyek di kategori ini.",
+    "archive": {
+      "label": "ARSIP GITHUB",
+      "heading": "Eksperimen & Repositori Lainnya",
+      "subtitle": "Disinkronkan otomatis dari repositori publik GitHub bertanda portofolio.",
+      "viewRepo": "Buka Repo",
+      "demo": "Demo"
+    },
+    "modal": {
+      "close": "Tutup studi kasus",
+      "architecture": "Arsitektur & Alur Sistem",
+      "problem": "Tantangan",
+      "solution": "Pendekatan & Solusi",
+      "highlights": "Sorotan Rekayasa",
+      "stack": "Teknologi Utama",
+      "role": "Peran"
+    },
+    "items": {
+      "findit": {
+        "role": "Full-Stack Engineer",
+        "description": "Platform Lost & Found kampus full-stack untuk pelaporan, pencocokan, dan verifikasi barang hilang berbasis React 19, Express.js, Drizzle ORM, dan Supabase.",
+        "problem": "Pelaporan barang hilang di lingkungan kampus sering tercecer di grup chat dan papan pengumuman fisik, membuat verifikasi kepemilikan lambat dan rawan klaim keliru.",
+        "solution": "Membangun aplikasi web full-stack terpusat dengan alur pelaporan terstruktur, lapisan verifikasi klaim di REST API Express.js, serta skema relasional type-safe menggunakan Drizzle ORM di atas Supabase PostgreSQL.",
+        "highlights": [
+          "Alur pelaporan barang hilang & temuan dengan verifikasi kepemilikan yang jelas",
+          "Query database terstruktur dan type-safe menggunakan Drizzle ORM + Supabase",
+          "Arsitektur klien React 19 modern yang responsif dan siap produksi di Vercel"
+        ]
+      },
+      "cinematch": {
+        "role": "ML & Full-Stack Python Engineer",
+        "description": "Aplikasi web rekomendasi film berbasis konten (1–5 judul input) yang memadukan pipeline ML scikit-learn KNN (multi-hot genre + TF-IDF tag), evaluasi 135 ribu pengguna MovieLens 20M, FastAPI, PostgreSQL, dan metadata TMDB.",
+        "problem": "Rekomendasi film generik biasanya hanya mengandalkan popularitas global, sehingga pengguna kesulitan menemukan film yang benar-benar serupa secara tema dan nuansa dari kombinasi beberapa judul favoritnya.",
+        "solution": "Membangun pipeline Machine Learning end-to-end dengan vektor genre multi-hot dan TF-IDF tag yang dicari lewat KNN cosine distance, lalu mengintegrasikannya ke aplikasi web FastAPI + Jinja2 dengan penyimpanan riwayat sesi di PostgreSQL (SQLAlchemy & Alembic) dan pengayaan poster/sinopsis TMDB.",
+        "highlights": [
+          "Pipeline ML scikit-learn KNN cosine distance menggabungkan multi-hot genre dan TF-IDF tag dengan perankingan multi-input",
+          "Evaluasi offline transparan terhadap 135.451 pengguna MovieLens 20M (Precision@5, Recall@5, Hit Rate@5, NDCG@5) vs baseline popularitas",
+          "Arsitektur full-stack FastAPI, PostgreSQL, SQLAlchemy, migrasi Alembic, integrasi TMDB, serta pengujian otomatis unit & integrasi"
+        ]
+      },
+      "runningPath": {
+        "role": "Mobile Engineer",
+        "description": "Aplikasi Flutter yang menghasilkan rute lari loop tertutup berdasarkan target jumlah langkah, atau memetakan sketsa bebas langsung ke jalanan nyata.",
+        "problem": "Pelari kasual sering bingung menentukan rute memutar yang jaraknya pas dengan target langkah harian tanpa harus melewati jalur yang sama bolak-balik.",
+        "solution": "Mengembangkan aplikasi Flutter yang mengonversi target langkah atau bentuk gambar bebas menjadi waypoint geometris, lalu memetakannya ke jaringan jalan asli melalui OpenRouteService API.",
+        "highlights": [
+          "Konversi target langkah menjadi estimasi jarak dan rute loop tertutup otomatis",
+          "Fitur free-hand shape snapping yang menyesuaikan sketsa pengguna ke jalanan nyata",
+          "Integrasi OpenRouteService API dengan visualisasi peta lintas platform di Flutter"
+        ]
+      },
+      "mugengym": {
+        "role": "Mobile & Backend Engineer",
+        "description": "Platform mobile Flutter & Firebase untuk menyederhanakan operasional gym dengan akses berbasis peran yang menghubungkan Admin dan Member secara real-time.",
+        "problem": "Pengelolaan keanggotaan gym secara manual rentan salah catat status aktif member, jadwal, serta memperlambat koordinasi antara staf admin dan anggota.",
+        "solution": "Membangun satu aplikasi Flutter dengan pembagian antarmuka dan hak akses berbasis peran (Admin vs Member) yang didukung autentikasi serta sinkronisasi data real-time Firebase.",
+        "highlights": [
+          "Role-based access control (RBAC) yang memisahkan alur kerja Admin dan Member",
+          "Sinkronisasi status keanggotaan secara real-time melalui Firebase",
+          "Antarmuka mobile terpadu yang memangkas pencatatan manual operasional gym"
+        ]
+      },
+      "cybersafe": {
+        "role": "Frontend Developer",
+        "description": "Aplikasi React SPA interaktif yang melatih remaja mengenali tanda manipulasi daring dan cyber grooming di platform game serta obrolan.",
+        "problem": "Remaja kerap terpapar pola manipulasi halus di ruang chat game dan media sosial, namun edukasi keamanan siber jarang memberi simulasi konteks yang terasa nyata.",
+        "solution": "Menciptakan simulasi percakapan interaktif berbasis React di mana pengguna mengevaluasi skenario chat realistis, mengidentifikasi red-flag, dan langsung memahami langkah perlindungan diri.",
+        "highlights": [
+          "Simulasi skenario percakapan realistis lintas konteks game dan chat",
+          "Umpan balik edukatif langsung yang menjelaskan pola manipulasi secara jelas",
+          "SPA ringan berbasis React, Tailwind CSS, dan Firebase Hosting"
+        ]
+      },
+      "digitalEmpathy": {
+        "role": "Frontend & Product Builder",
+        "description": "Platform kampanye web interaktif yang mendorong empati digital dan interaksi daring lebih sehat lewat penceritaan bercabang dan refleksi visual.",
+        "problem": "Kampanye literasi digital umumnya disampaikan sebagai artikel statis panjang yang cepat ditinggalkan pembaca muda sebelum pesan utamanya tersampaikan.",
+        "solution": "Merancang pengalaman storytelling interaktif berbasis React + Vite dengan ritme visual tenang, skenario pilihan nyata, dan transisi responsif yang mengajak pembaca ikut merefleksikan dampak komunikasi digital.",
+        "highlights": [
+          "Narasi bercabang interaktif yang mengubah bacaan pasif menjadi refleksi aktif",
+          "Performa muat cepat berbasis Vite + Tailwind CSS dan deployment Firebase Hosting",
+          "Tipografi dan tata letak editorial yang nyaman dibaca di layar mobile maupun desktop"
+        ]
+      },
+      "jetlag": {
+        "role": "Python Developer",
+        "description": "Utilitas desktop Python yang menganalisis perbedaan zona waktu kota asal dan tujuan untuk menyusun jadwal pergeseran tidur praktis bagi pelancong.",
+        "problem": "Menghitung jadwal adaptasi tidur lintas zona waktu secara manual membingungkan, terutama ketika selisih jam besar dan melibatkan aturan zona waktu berbeda.",
+        "solution": "Membuat aplikasi desktop CustomTkinter yang memanfaatkan GeoPy dan timezonefinder untuk mendeteksi offset UTC otomatis dari nama kota, lalu menghitung rencana pergeseran tidur bertahap.",
+        "highlights": [
+          "Resolusi koordinat & zona waktu otomatis menggunakan GeoPy dan timezonefinder",
+          "Perhitungan bertahap adaptasi ritme sirkadian untuk meminimalkan jet lag",
+          "Antarmuka desktop modern dan ringkas dibangun dengan CustomTkinter"
+        ]
+      },
+      "banaspati": {
+        "role": "Game Programmer & Level Designer",
+        "description": "Game horror first-person shooter 3D di Unity & C# yang memadukan eksplorasi atmosferik, teka-teki spasial, dan perjumpaan musuh menegangkan.",
+        "problem": "Membangun ketegangan dalam game horror 3D membutuhkan keseimbangan antara pencahayaan ruang, navigasi pemain, respons kontrol FPS, serta ritme pertemuan musuh.",
+        "solution": "Mengimplementasikan sistem kontrol first-person, AI musuh dasar, dan pemicu puzzle spasial menggunakan C# di Unity dengan desain level kuil gelap berfokus pada atmosfer cahaya dan audio.",
+        "highlights": [
+          "Sistem pergerakan, interaksi, dan mekanik FPS modular ditulis dengan C#",
+          "Desain level 3D atmosferik yang memandu eksplorasi lewat pencahayaan dan audio",
+          "Integrasi puzzle lingkungan dan encounter musuh dalam satu alur gameplay utuh"
+        ]
+      }
+    }
   },
   "skills": {
     "label": "TECH STACK",

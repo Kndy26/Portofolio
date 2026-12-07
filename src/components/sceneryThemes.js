@@ -41,3 +41,30 @@ export function getLocalSeason(date = new Date()) {
   if (month >= 8 && month <= 10) return 'autumn'
   return 'winter'
 }
+
+export const SEASON_ATMOSPHERE = {
+  spring: {
+    id: 'spring',
+    accentHex: '#D88E84',
+    glowHex: '#ECC8B8',
+    contourHex: '#C98A82',
+  },
+  summer: {
+    id: 'summer',
+    accentHex: '#4E7B9C',
+    glowHex: '#93B7D1',
+    contourHex: '#5D87A8',
+  },
+  autumn: {
+    id: 'autumn',
+    accentHex: '#B5614E',
+    glowHex: '#E0A17E',
+    contourHex: '#C27457',
+  },
+  winter: {
+    id: 'winter',
+    accentHex: '#677EA3',
+    glowHex: '#B6C7DE',
+    contourHex: '#7989A7',
+  },
+}

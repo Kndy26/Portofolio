@@ -31,13 +31,19 @@ const SEASON_OPTIONS = [
   { id: 'winter', icon: Snowflake },
 ]
 
-export default function Hero({ onSceneryDarkChange }) {
+export default function Hero({
+  season: controlledSeason,
+  onSeasonChange,
+  onSceneryDarkChange,
+}) {
   const { t } = useLanguage()
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = useRef(null)
 
   const [timeSelection, setTimeSelection] = useState('auto')
-  const [season, setSeason] = useState(() => getLocalSeason())
+  const [internalSeason, setInternalSeason] = useState(() => getLocalSeason())
+  const season = controlledSeason ?? internalSeason
+  const setSeason = onSeasonChange ?? setInternalSeason
   const [clockLabel, setClockLabel] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   )

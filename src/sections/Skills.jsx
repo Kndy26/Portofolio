@@ -6,13 +6,13 @@ const skillCategories = [
   {
     key: 'webDevelopment',
     icon: Layout,
-    projects: ['CyberSafe Youth', 'Digital Empathy Campaign'],
+    projects: ['FindIt: Campus Lost & Found', 'CyberSafe Youth'],
     skills: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'Vite', 'Framer Motion'],
   },
   {
     key: 'backendData',
     icon: Server,
-    projects: ['CyberSafe Youth', 'MuGenGym App', 'Jet Lag Sleep Optimizer'],
+    projects: ['FindIt: Campus Lost & Found', 'CineMatch', 'MuGenGym App'],
     skills: [
       'Node.js',
       'Express.js',

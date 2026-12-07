@@ -56,14 +56,125 @@
   "projects": {
     "label": "SELECTED WORK",
     "heading": "Projects I've Shipped",
-    "subtitle": "Production web apps, cross-platform mobile builds, desktop utilities, and interactive experiments — each with source code and demos where live.",
+    "subtitle": "Full-stack web systems, cross-platform mobile apps, desktop utilities, and 3D interactive builds — select any card to inspect its architecture and engineering notes.",
     "filterAll": "All",
     "filterWeb": "Web",
     "filterMobile": "Mobile",
     "filterOther": "Desktop & Games",
     "code": "Source Code",
     "liveDemo": "Live Demo",
-    "emptyCategory": "No projects in this category yet."
+    "exploreCaseStudy": "Inspect Architecture",
+    "flagshipPrimary": "Latest Flagship",
+    "flagshipSecondary": "Featured Pick",
+    "seeMore": "See {count} More Projects",
+    "showLess": "Show Less",
+    "emptyCategory": "No projects in this category yet.",
+    "archive": {
+      "label": "GITHUB ARCHIVE",
+      "heading": "More Experiments & Repositories",
+      "subtitle": "Automatically synced from public GitHub repositories tagged for this portfolio.",
+      "viewRepo": "Open Repo",
+      "demo": "Demo"
+    },
+    "modal": {
+      "close": "Close case study",
+      "architecture": "System Architecture & Data Flow",
+      "problem": "The Challenge",
+      "solution": "Approach & Solution",
+      "highlights": "Engineering Highlights",
+      "stack": "Core Stack",
+      "role": "Role"
+    },
+    "items": {
+      "findit": {
+        "role": "Full-Stack Engineer",
+        "description": "Full-stack campus Lost & Found platform for reporting, matching, and verifying lost items — built with React 19, Express.js, Drizzle ORM, and Supabase.",
+        "problem": "Campus lost-and-found reports typically get buried across scattered group chats and physical notice boards, making ownership verification slow and error-prone.",
+        "solution": "Engineered a centralized full-stack web platform combining structured item reporting, a dedicated claim verification flow in Express.js, and type-safe relational queries via Drizzle ORM on Supabase PostgreSQL.",
+        "highlights": [
+          "Structured lost & found reporting with an explicit ownership verification workflow",
+          "Type-safe PostgreSQL schema and queries powered by Drizzle ORM and Supabase",
+          "Modern React 19 frontend deployed cleanly in production on Vercel"
+        ]
+      },
+      "cinematch": {
+        "role": "ML & Full-Stack Python Engineer",
+        "description": "Content-based movie recommendation web app (1–5 seed titles) combining a scikit-learn KNN pipeline (multi-hot genres + TF-IDF tags), offline benchmarking on 135K MovieLens 20M users, FastAPI, PostgreSQL, and TMDB enrichment.",
+        "problem": "Generic movie recommendations lean heavily on global popularity, making it hard to discover films that genuinely match the themes and mood of a user's multi-title preferences.",
+        "solution": "Engineered an end-to-end ML pipeline encoding genres as multi-hot vectors and tags via TF-IDF for KNN cosine-distance retrieval, wired into a FastAPI + Jinja2 web app with PostgreSQL session history (SQLAlchemy & Alembic) and server-side TMDB metadata.",
+        "highlights": [
+          "scikit-learn KNN cosine-distance pipeline blending multi-hot genre vectors and TF-IDF tag embeddings across 1–5 seed films",
+          "Offline evaluation benchmarked on 135,451 MovieLens 20M users (Precision@5, Recall@5, Hit Rate@5, NDCG@5) vs popularity baseline",
+          "Production-structured FastAPI backend with PostgreSQL, SQLAlchemy, Alembic migrations, TMDB enrichment, and automated test suite"
+        ]
+      },
+      "runningPath": {
+        "role": "Mobile Engineer",
+        "description": "Flutter app that generates closed-loop running routes from target step counts, or snaps free-hand sketches directly onto real street networks.",
+        "problem": "Casual runners struggle to plan a circular route that matches a daily step goal without retracing the same road back and forth.",
+        "solution": "Built a Flutter app translating target step counts or free-hand sketches into geometric waypoints, then snapping them onto real walkable streets using the OpenRouteService API.",
+        "highlights": [
+          "Converts daily step targets into closed-loop running routes automatically",
+          "Free-hand shape snapping maps custom user drawings onto real street grids",
+          "Cross-platform Flutter map rendering integrated with OpenRouteService routing"
+        ]
+      },
+      "mugengym": {
+        "role": "Mobile & Backend Engineer",
+        "description": "Flutter & Firebase mobile platform streamlining gym operations by connecting Admins and Members through role-based access and real-time sync.",
+        "problem": "Manual gym membership tracking invites clerical mistakes around active plans and slows down daily coordination between staff and members.",
+        "solution": "Designed a unified Flutter application with clear role-based access control (Admin vs Member) backed by Firebase Authentication and real-time Firestore state.",
+        "highlights": [
+          "Role-based access control (RBAC) separating Admin management and Member views",
+          "Real-time membership status and activity updates synced via Firebase",
+          "Cohesive mobile UX eliminating paper logs and fragmented spreadsheets"
+        ]
+      },
+      "cybersafe": {
+        "role": "Frontend Developer",
+        "description": "Interactive React SPA teaching teens to spot online manipulation and cyber grooming across gaming and chat platforms.",
+        "problem": "Teens regularly encounter subtle social manipulation inside gaming lobbies and chat rooms, yet traditional cyber-safety materials rarely simulate realistic conversations.",
+        "solution": "Crafted an interactive React conversation simulator where users navigate realistic chat scenarios, spot manipulation red flags, and receive immediate protective guidance.",
+        "highlights": [
+          "Realistic branching chat scenarios modeled after gaming and messaging spaces",
+          "Immediate explanatory feedback unpacking subtle grooming red flags",
+          "Lightweight React + Tailwind CSS SPA hosted on Firebase"
+        ]
+      },
+      "digitalEmpathy": {
+        "role": "Frontend & Product Builder",
+        "description": "Awareness web platform promoting digital empathy and healthier online interactions through interactive branching storytelling and calm editorial design.",
+        "problem": "Digital literacy campaigns are often delivered as dense static walls of text that young audiences skim past before absorbing the core message.",
+        "solution": "Built an interactive React + Vite storytelling experience pairing calm visual hierarchy, relatable online choices, and fluid transitions that encourage active reflection.",
+        "highlights": [
+          "Interactive branching narrative turning passive reading into active empathy reflection",
+          "Fast Vite + Tailwind CSS bundle delivered over Firebase Hosting",
+          "Accessible editorial typography tuned for both mobile and desktop reading"
+        ]
+      },
+      "jetlag": {
+        "role": "Python Developer",
+        "description": "Python desktop utility analyzing departure and destination time zones to generate actionable sleep-shift schedules for long-haul travelers.",
+        "problem": "Calculating gradual circadian sleep shifts across multiple time zones manually is tedious and prone to offset mistakes.",
+        "solution": "Built a CustomTkinter desktop app combining GeoPy and timezonefinder to resolve exact UTC deltas from city names and compute step-by-step sleep adjustment plans.",
+        "highlights": [
+          "Automatic geolocation and UTC offset resolution using GeoPy & timezonefinder",
+          "Actionable pre-flight and post-arrival circadian shift schedule generation",
+          "Clean native-feeling desktop interface built with CustomTkinter"
+        ]
+      },
+      "banaspati": {
+        "role": "Game Programmer & Level Designer",
+        "description": "3D horror first-person shooter built in Unity & C# featuring atmospheric temple exploration, spatial puzzles, and tense enemy encounters.",
+        "problem": "Sustaining horror tension in 3D demands tight coordination between lighting readability, responsive FPS movement, environmental puzzles, and encounter pacing.",
+        "solution": "Implemented modular C# first-person controls, puzzle triggers, and enemy encounter behaviors inside a handcrafted atmospheric Unity 3D temple environment.",
+        "highlights": [
+          "Modular C# FPS movement, interaction, and combat loop built in Unity",
+          "Atmospheric 3D level design guiding exploration through lighting and spatial audio",
+          "Integrated spatial puzzles and enemy encounters within a cohesive horror arc"
+        ]
+      }
+    }
   },
   "skills": {
     "label": "TECH STACK",
