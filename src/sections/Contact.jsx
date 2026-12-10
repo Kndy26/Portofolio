@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Send, ArrowUpRight, Loader2, Copy, Check, Mail, CheckCircle2, AlertCircle } from 'lucide-react'
 import { GithubIcon, LinkedinIcon, XIcon } from '../components/BrandIcons'
 import SectionReveal from '../components/SectionReveal'
+import { getSeamlessSkyBridge } from '../components/pagodaAsciiEngine'
 import { useLanguage } from '../i18n/LanguageContext'
 
 const EMAIL_ADDRESS = 'kennedywang2005@gmail.com'
@@ -12,8 +13,13 @@ const socials = [
   { label: 'X', href: 'https://twitter.com/Kennnn26', icon: XIcon },
 ]
 
-export default function Contact() {
+export default function Contact({
+  season = 'autumn',
+  timePhase = 'dusk',
+  darkMode = false,
+}) {
   const { t } = useLanguage()
+  const { contactBg, contactForceDark } = getSeamlessSkyBridge(season, timePhase, darkMode)
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -74,7 +80,28 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-24 md:py-32 section-padding bg-bg border-t border-border/60">
+    <>
+      {/* Smooth Fuji twilight-to-night atmospheric bridge from Skills (#f4eae2) into Night Contact (#111625) */}
+      {contactForceDark && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none w-full h-36 sm:h-44 md:h-52"
+          style={{
+            background:
+              'linear-gradient(to bottom, #f4eae2 0%, #ead5cb 16%, #c6b7c2 34%, #7989a7 54%, #3c4d73 74%, #1a233a 90%, #111625 100%)',
+          }}
+        />
+      )}
+
+      <section
+        id="contact"
+        className={`${
+          contactForceDark
+            ? 'dark pt-10 pb-28 md:pt-14 md:pb-36'
+            : 'pt-24 pb-28 md:pt-32 md:pb-36 border-t border-border/60'
+        } section-padding bg-bg text-ink transition-[background] duration-700`}
+        style={{ background: contactBg }}
+      >
       <div className="section-container">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left column: Direct contact channels & response expectation */}
@@ -253,6 +280,7 @@ export default function Contact() {
           </SectionReveal>
         </div>
       </div>
-    </section>
+      </section>
+    </>
   )
 }

@@ -34,32 +34,40 @@ const SEASON_OPTIONS = [
 export default function Hero({
   season: controlledSeason,
   onSeasonChange,
+  timeSelection: controlledTimeSelection,
+  onTimeSelectionChange,
+  effectiveTime: controlledEffectiveTime,
+  clockLabel: controlledClockLabel,
   onSceneryDarkChange,
 }) {
   const { t } = useLanguage()
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = useRef(null)
 
-  const [timeSelection, setTimeSelection] = useState('auto')
+  const [internalTimeSelection, setInternalTimeSelection] = useState('auto')
   const [internalSeason, setInternalSeason] = useState(() => getLocalSeason())
   const season = controlledSeason ?? internalSeason
   const setSeason = onSeasonChange ?? setInternalSeason
-  const [clockLabel, setClockLabel] = useState(() =>
+  const timeSelection = controlledTimeSelection ?? internalTimeSelection
+  const setTimeSelection = onTimeSelectionChange ?? setInternalTimeSelection
+  const [internalClockLabel, setInternalClockLabel] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   )
   const [autoPhase, setAutoPhase] = useState(() => getLocalTimePhase())
 
   useEffect(() => {
+    if (controlledEffectiveTime && controlledClockLabel) return undefined
     const updateClock = () => {
       const now = new Date()
       setAutoPhase(getLocalTimePhase(now))
-      setClockLabel(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+      setInternalClockLabel(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
     }
     const timer = setInterval(updateClock, 30000)
     return () => clearInterval(timer)
-  }, [])
+  }, [controlledEffectiveTime, controlledClockLabel])
 
-  const effectiveTime = timeSelection === 'auto' ? autoPhase : timeSelection
+  const clockLabel = controlledClockLabel ?? internalClockLabel
+  const effectiveTime = controlledEffectiveTime ?? (timeSelection === 'auto' ? autoPhase : timeSelection)
   const isNight = effectiveTime === 'night'
 
   useEffect(() => {

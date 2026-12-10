@@ -205,7 +205,12 @@
     "error": "Gagal mengirim pesan. Silakan coba lagi atau kirim email langsung."
   },
   "footer": {
+    "tagline": "Membangun perangkat lunak yang jernih dan andal di web, mobile, & AI.",
+    "location": "Jakarta, Indonesia",
+    "exploreHeading": "Navigasi",
+    "connectHeading": "Terhubung",
     "rights": "Kennedy Wang. Hak cipta dilindungi.",
-    "backToTop": "Kembali ke atas"
+    "backToTop": "Kembali ke atas",
+    "asciiCredit": "ASCII Pagoda diadaptasi dari"
   }
 }

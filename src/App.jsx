@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
 import { LanguageProvider } from './i18n/LanguageContext'
-import { getLocalSeason } from './components/sceneryThemes'
+import { getLocalSeason, getLocalTimePhase } from './components/sceneryThemes'
 
 import Navbar from './components/Navbar'
 import ScrollProgress from './components/ScrollProgress'
@@ -14,8 +14,12 @@ import Skills from './sections/Skills'
 import Contact from './sections/Contact'
 
 export default function App() {
-  const [heroIsDark, setHeroIsDark] = useState(false)
   const [season, setSeason] = useState(() => getLocalSeason())
+  const [timeSelection, setTimeSelection] = useState('auto')
+  const [autoPhase, setAutoPhase] = useState(() => getLocalTimePhase())
+  const [clockLabel, setClockLabel] = useState(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  )
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('theme')
@@ -24,6 +28,19 @@ export default function App() {
     }
     return false
   })
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date()
+      setAutoPhase(getLocalTimePhase(now))
+      setClockLabel(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+    }
+    const timer = setInterval(updateClock, 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const effectiveTime = timeSelection === 'auto' ? autoPhase : timeSelection
+  const heroIsDark = effectiveTime === 'night'
 
   useEffect(() => {
     const root = document.documentElement
@@ -47,14 +64,26 @@ export default function App() {
         <Hero
           season={season}
           onSeasonChange={setSeason}
-          onSceneryDarkChange={setHeroIsDark}
+          timeSelection={timeSelection}
+          onTimeSelectionChange={setTimeSelection}
+          effectiveTime={effectiveTime}
+          clockLabel={clockLabel}
         />
         <About />
         <Projects season={season} />
         <Skills />
-        <Contact />
+        <Contact
+          season={season}
+          timePhase={effectiveTime}
+          darkMode={darkMode}
+        />
       </main>
-      <Footer />
+      <Footer
+        season={season}
+        timePhase={effectiveTime}
+        clockLabel={clockLabel}
+        darkMode={darkMode}
+      />
     </LanguageProvider>
   )
 }

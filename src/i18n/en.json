@@ -205,7 +205,12 @@
     "error": "Failed to send message. Please try again or email me directly."
   },
   "footer": {
+    "tagline": "Building clear, reliable software across web, mobile, and AI.",
+    "location": "Jakarta, Indonesia",
+    "exploreHeading": "Explore",
+    "connectHeading": "Connect",
     "rights": "Kennedy Wang. All rights reserved.",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "asciiCredit": "Pagoda ASCII adapted from"
   }
 }

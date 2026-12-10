@@ -97,15 +97,31 @@ function LangDropdown({ lang, setLang, onDarkHero, className = '' }) {
 export default function Navbar({ darkMode, setDarkMode, heroIsDark = false }) {
   const { lang, setLang, t } = useLanguage()
   const [scrolled, setScrolled] = useState(false)
+  const [inDarkContact, setInDarkContact] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24)
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 24)
+      const contactEl = document.getElementById('contact')
+      if (contactEl) {
+        const top = contactEl.getBoundingClientRect().top
+        const reachedContact = top <= 96
+        setInDarkContact(heroIsDark && !darkMode && reachedContact)
+        if (reachedContact) setActiveSection('contact')
+      } else {
+        setInDarkContact(false)
+      }
+    }
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    window.addEventListener('resize', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [heroIsDark, darkMode])
 
   useEffect(() => {
     const ids = navKeys.map((l) => l.href.replace('#', ''))
@@ -140,6 +156,8 @@ export default function Navbar({ darkMode, setDarkMode, heroIsDark = false }) {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        inDarkContact ? 'dark ' : ''
+      }${
         scrolled || mobileOpen
           ? 'bg-bg/85 backdrop-blur-xl border-b border-border/80 shadow-xs'
           : 'bg-transparent border-b border-transparent'
