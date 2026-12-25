@@ -191,18 +191,7 @@
     "heading": "Let's Build Something Together",
     "description": "Open for software engineering internships and select freelance projects. Typically replies within 24 hours.",
     "copyEmail": "Copy email",
-    "copied": "Copied",
-    "nameLabel": "Name",
-    "namePlaceholder": "Your name",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@email.com",
-    "messageLabel": "Message",
-    "messagePlaceholder": "Share your role, project scope, or timeline...",
-    "send": "Send Message",
-    "sending": "Sending...",
-    "sentTitle": "Message sent!",
-    "sentDetail": "Thanks for reaching out — I'll get back to you within 24 hours.",
-    "error": "Failed to send message. Please try again or email me directly."
+    "copied": "Copied"
   },
   "footer": {
     "tagline": "Building clear, reliable software across web, mobile, and AI.",

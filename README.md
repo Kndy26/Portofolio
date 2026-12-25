@@ -17,7 +17,6 @@ A modern, responsive personal portfolio website built with **React 19**, **Vite 
 - **Framer Motion**: Powers spring-smoothed scroll progress, viewport-triggered section reveals, animated category filtering (`AnimatePresence`), case study modal transitions, and navbar active-link indicators.
 - **Lucide React & Custom SVG Icons**: Clean UI iconography paired with lightweight custom brand icons (`GitHub`, `LinkedIn`, `X`).
 - **GitHub REST API**: Dynamically fetches public repositories tagged with the `portfolio` topic and resolves language breakdowns to populate the GitHub Archive strip alongside curated featured projects.
-- **Web3Forms**: Handles serverless contact form submissions, delivering messages directly to email.
 - **React Context (i18n)**: Lightweight bilingual localization supporting **English (`EN`)** and **Bahasa Indonesia (`ID`)** with `localStorage` persistence.
 - **Cloudflare Pages**: Serves the compiled static production bundle (`dist/`) globally with automatic SPA fallback, immutable asset caching, and security headers via `wrangler.jsonc` and `public/_headers`.
 - **ESLint 9**: Flat-config linting with React Hooks and React Refresh rules.
@@ -66,7 +65,7 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
   - Includes a live-synced **GitHub Archive Strip** (`GitHubArchiveStrip`) for `portfolio`-tagged repositories.
 - **About & Academic Highlights**: Bento highlight cards (GPA, academic standing, core focus) paired with an education timeline.
 - **Contextual Skills Matrix**: Technical skills grouped by domain (*Frontend & Web*, *Backend, Data & AI*, *Mobile Development*, *Desktop & Interactive 3D*) and mapped directly to shipped projects.
-- **Direct Contact Experience**: Working Web3Forms contact form with accessible success/error banners, plus a direct email card with one-click copy-to-clipboard.
+- **Direct Contact Experience**: Direct email card with one-click copy-to-clipboard and social links.
 - **Bilingual Support (`EN` / `ID`)**: Instant language switcher with persisted preference.
 - **Scroll Progress & Smooth Reveals**: Spring-animated top progress bar and subtle viewport reveal transitions.
 
@@ -105,7 +104,7 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
 │   │   ├── Projects.jsx                # Filterable Bento showcase, blur-curtain reveal & case study modal
 │   │   ├── githubProjects.js           # GitHub REST API fetcher for `portfolio`-tagged repos & languages
 │   │   ├── Skills.jsx                  # Categorized tech stack mapped to shipped projects
-│   │   └── Contact.jsx                 # Sky-synced contact section, Fuji twilight bridge & Web3Forms form
+│   │   └── Contact.jsx                 # Sky-synced contact section, Fuji twilight bridge & direct email card
 │   ├── App.jsx                         # Root orchestrator syncing theme, season & time across all sections
 │   ├── index.css                       # Tailwind v4 entry, Fuji Morning/Night tokens & Liquid Glass styles
 │   └── main.jsx                        # React 19 entry point
@@ -128,13 +127,7 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
    npm install
    ```
 
-3. **Configure environment variables:**
-   Create a `.env` file in the root directory and add your Web3Forms access key:
-   ```env
-   VITE_WEB3FORMS_KEY=your_web3forms_key
-   ```
-
-4. **Run the development server:**
+3. **Run the development server:**
    ```bash
    npm run dev
    ```
@@ -150,8 +143,8 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
 
 ### Deployment (Cloudflare Pages)
 
-- **CLI deploy**: Run `npx wrangler login` once, then `npm run deploy`. Vite reads `VITE_WEB3FORMS_KEY` from your local `.env` during the build.
-- **Git auto-deploy**: Connect `Kndy26/Portofolio` in **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git** with framework preset `Vite`, build command `npm run build`, output directory `dist`, and add `VITE_WEB3FORMS_KEY` under **Settings → Environment variables**.
+- **CLI deploy**: Run `npx wrangler login` once, then `npm run deploy`.
+- **Git auto-deploy**: Connect `Kndy26/Portofolio` in **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git** with framework preset `Vite`, build command `npm run build`, and output directory `dist`.
 
 ## Credits & Attributions
 

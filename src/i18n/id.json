@@ -191,18 +191,7 @@
     "heading": "Mari Bangun Sesuatu Bersama",
     "description": "Terbuka untuk program magang software engineering maupun proyek freelance selektif. Biasanya membalas dalam 24 jam.",
     "copyEmail": "Salin email",
-    "copied": "Tersalin",
-    "nameLabel": "Nama",
-    "namePlaceholder": "Nama Anda",
-    "emailLabel": "Email",
-    "emailPlaceholder": "anda@email.com",
-    "messageLabel": "Pesan",
-    "messagePlaceholder": "Ceritakan posisi magang, kebutuhan proyek, atau lini waktunya...",
-    "send": "Kirim Pesan",
-    "sending": "Mengirim...",
-    "sentTitle": "Pesan terkirim!",
-    "sentDetail": "Terima kasih sudah menghubungi — saya akan membalas dalam waktu 24 jam.",
-    "error": "Gagal mengirim pesan. Silakan coba lagi atau kirim email langsung."
+    "copied": "Tersalin"
   },
   "footer": {
     "tagline": "Membangun perangkat lunak yang jernih dan andal di web, mobile, & AI.",
