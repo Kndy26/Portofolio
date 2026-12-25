@@ -12,13 +12,15 @@ dist
 dist-ssr
 *.local
 
-# Environment variables (contains Firebase keys / secrets)
+# Environment variables (contains API keys / secrets)
 .env
 .env.local
 .env.*.local
+.dev.vars
+.dev.vars.*
 
-# Firebase deploy cache
-.firebase/
+# Cloudflare Wrangler local state
+.wrangler/
 
 # Editor directories and files
 .vscode/*

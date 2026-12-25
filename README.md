@@ -4,7 +4,7 @@ A modern, responsive personal portfolio website built with **React 19**, **Vite 
 
 ## Live Demo
 
-[View Live Demo Here](https://portofolio-kennedy-wang.web.app/)
+[View Live Demo Here](https://kennedy-wang.pages.dev/)
 
 ## Tech Stack
 
@@ -19,7 +19,7 @@ A modern, responsive personal portfolio website built with **React 19**, **Vite 
 - **GitHub REST API**: Dynamically fetches public repositories tagged with the `portfolio` topic and resolves language breakdowns to populate the GitHub Archive strip alongside curated featured projects.
 - **Web3Forms**: Handles serverless contact form submissions, delivering messages directly to email.
 - **React Context (i18n)**: Lightweight bilingual localization supporting **English (`EN`)** and **Bahasa Indonesia (`ID`)** with `localStorage` persistence.
-- **Firebase Hosting**: Hosts and serves the compiled static production bundle (`dist/`).
+- **Cloudflare Pages**: Serves the compiled static production bundle (`dist/`) globally with automatic SPA fallback, immutable asset caching, and security headers via `wrangler.jsonc` and `public/_headers`.
 - **ESLint 9**: Flat-config linting with React Hooks and React Refresh rules.
 
 ## Theme & Design System
@@ -74,7 +74,7 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
 
 ```text
 /
-├── public/                             # Static public assets (favicon.svg, icons.svg)
+├── public/                             # Static public assets (favicon.svg, icons.svg, _headers)
 ├── src/
 │   ├── assets/
 │   │   └── scenery/                    # 4-season Mt. Fuji artwork & depth maps (spring, summer, autumn, winter)
@@ -109,7 +109,7 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
 │   ├── App.jsx                         # Root orchestrator syncing theme, season & time across all sections
 │   ├── index.css                       # Tailwind v4 entry, Fuji Morning/Night tokens & Liquid Glass styles
 │   └── main.jsx                        # React 19 entry point
-├── firebase.json                       # Firebase Hosting configuration
+├── wrangler.jsonc                      # Cloudflare Pages configuration
 ├── index.html                          # Document metadata & Google Fonts (Space Grotesk, DM Sans, JetBrains Mono)
 ├── vite.config.js                      # Vite + React + Tailwind CSS v4 plugin config
 └── eslint.config.js                    # ESLint 9 flat configuration
@@ -143,8 +143,15 @@ The interface is crafted around an atmospheric **Fuji Morning (Light)** and **Fu
 
 - `npm run dev` — Start the Vite development server with HMR.
 - `npm run build` — Build the production bundle to `dist/`.
-- `npm run preview` — Preview the production build locally.
+- `npm run preview` — Preview the production build locally with Vite.
+- `npm run preview:cf` — Build and preview locally on the Cloudflare Pages runtime (`wrangler pages dev`).
+- `npm run deploy` — Build and deploy to Cloudflare Pages (`wrangler pages deploy`).
 - `npm run lint` — Run ESLint across the codebase.
+
+### Deployment (Cloudflare Pages)
+
+- **CLI deploy**: Run `npx wrangler login` once, then `npm run deploy`. Vite reads `VITE_WEB3FORMS_KEY` from your local `.env` during the build.
+- **Git auto-deploy**: Connect `Kndy26/Portofolio` in **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git** with framework preset `Vite`, build command `npm run build`, output directory `dist`, and add `VITE_WEB3FORMS_KEY` under **Settings → Environment variables**.
 
 ## Credits & Attributions
 
